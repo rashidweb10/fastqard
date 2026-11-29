@@ -67,30 +67,6 @@ export default function EditPage({ page, groups, policyContent, seo, siteUrl }: 
                 />
 
                 <div className="grid max-w-4xl gap-6">
-                    {policyContent !== null && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{t("Page content")}</CardTitle>
-                                <CardDescription>
-                                    {t(
-                                        "Edit the complete page content and formatting.",
-                                    )}
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-2">
-                                <Label>{t("Content")}</Label>
-                                <RichTextEditor
-                                    value={data.policy_content}
-                                    onChange={(html) =>
-                                        setData("policy_content", html)
-                                    }
-                                    invalid={!!errors.policy_content}
-                                    minHeight={480}
-                                />
-                                <FieldError message={errors.policy_content} />
-                            </CardContent>
-                        </Card>
-                    )}
                     {groups.map((group) => (
                         <Card key={group.name}>
                             {groups.length > 1 && (
@@ -147,6 +123,31 @@ export default function EditPage({ page, groups, policyContent, seo, siteUrl }: 
                             </CardContent>
                         </Card>
                     ))}
+
+                    {policyContent !== null && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>{t("Page content")}</CardTitle>
+                                <CardDescription>
+                                    {t(
+                                        "Edit the complete page content and formatting.",
+                                    )}
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex flex-col gap-2">
+                                <Label>{t("Content")}</Label>
+                                <RichTextEditor
+                                    value={data.policy_content}
+                                    onChange={(html) =>
+                                        setData("policy_content", html)
+                                    }
+                                    invalid={!!errors.policy_content}
+                                    minHeight={480}
+                                />
+                                <FieldError message={errors.policy_content} />
+                            </CardContent>
+                        </Card>
+                    )}
 
                     {seo && (
                         <Card>

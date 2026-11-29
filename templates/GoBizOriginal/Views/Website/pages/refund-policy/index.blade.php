@@ -11,11 +11,10 @@
             $richPolicy = collect($refundPage)->firstWhere('section_title', 'rich_content');
         @endphp
         @if ($richPolicy)
-            <div class="container mx-auto px-4">
-                <div class="prose prose-lg prose-slate max-w-none">
-                    {!! \Mews\Purifier\Facades\Purifier::clean($richPolicy->section_content) !!}
-                </div>
-            </div>
+            @include('GoBizOriginal::Website.pages.partials.rich-content', [
+                'pageRows' => $refundPage,
+                'headerKeys' => ['refund-title', 'refund-desc'],
+            ])
         @else
         <div class="container mx-auto px-4">
             <div class="max-w-full mx-auto mb-20">

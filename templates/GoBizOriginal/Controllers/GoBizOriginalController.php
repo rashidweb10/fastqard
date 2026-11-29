@@ -48,6 +48,15 @@ class GoBizOriginalController extends Controller
         'footer'  => ['Footer', null],
     ];
 
+    private const PAGE_HEADER_FIELDS = [
+        'about'   => ['about_content_title', 'about_content_description'],
+        'terms'   => ['term_content_title', 'term_content_description'],
+        'faq'     => ['faq_title', 'faq_description'],
+        'privacy' => ['privacy_title', 'privacy_content_description'],
+        'refund'  => ['refund-title', 'refund-desc'],
+        'contact' => ['page_name', 'page_subtitle'],
+    ];
+
     /** Pages the site can't work without: they can't be turned off */
     private const LOCKED = ['home', 'footer'];
 
@@ -114,8 +123,29 @@ class GoBizOriginalController extends Controller
         $rows = DB::table('pages')->where('template_id', self::TEMPLATE)->where('page_name', $id)->orderBy('id')->get();
         abort_unless($rows->isNotEmpty(), 404);
 
-        $isPolicyPage = in_array($id, ['privacy', 'refund', 'terms'], true);
-        $groups = $isPolicyPage ? collect() : $rows->groupBy(fn ($row) => (string) $row->section_name)->map(fn ($fields, $group) => [
+        $isRichTextPage = in_array($id, ['about', 'privacy', 'refund', 'terms'], true);
+        $headerKeys = self::PAGE_HEADER_FIELDS[$id] ?? null;
+        $headerRows = $headerKeys ? $this->pageHeaderRows($rows, $headerKeys) : null;
+        $headerGroup = $headerRows ? collect([[
+            'name'   => __('Page details'),
+            'fields' => [
+                [
+                    'id'      => $headerRows['name']->id,
+                    'label'   => __('Page name'),
+                    'content' => $this->pageHeaderContent($rows, $headerRows['name'], 'name', $headerKeys[0]),
+                ],
+                [
+                    'id'      => $headerRows['subtitle']->id,
+                    'label'   => __('Page subtitle'),
+                    'content' => $this->pageHeaderContent($rows, $headerRows['subtitle'], 'subtitle', $headerKeys[1]),
+                ],
+            ],
+        ]]) : collect();
+        $headerRowIds = $headerRows
+            ? [(string) $headerRows['name']->id, (string) $headerRows['subtitle']->id]
+            : [];
+        $contentRows = $rows->reject(fn ($row) => in_array((string) $row->id, $headerRowIds, true));
+        $contentGroups = $isRichTextPage ? collect() : $contentRows->groupBy(fn ($row) => (string) $row->section_name)->map(fn ($fields, $group) => [
             'name'   => __(self::label($group)),
             'fields' => $fields->map(fn ($row) => [
                 'id'      => $row->id,
@@ -124,12 +154,13 @@ class GoBizOriginalController extends Controller
             ])->values(),
         ])->values();
 
+        $groups = $headerGroup->concat($contentGroups)->values();
         $first = $rows->first();
 
         return PluginPage::template(self::TEMPLATE, 'edit-page', [
             'page'    => ['key' => $id, 'name' => __(self::PAGES[$id][0]), 'path' => self::PAGES[$id][1]],
             'groups'  => $groups,
-            'policyContent' => $isPolicyPage ? $this->policyContent($rows) : null,
+            'policyContent' => $isRichTextPage ? $this->policyContent($rows) : null,
             // The footer is shared by every page, so it has no search engine details
             'seo'     => $id === 'footer' ? null : [
                 'title'       => (string) $first->title,
@@ -146,26 +177,65 @@ class GoBizOriginalController extends Controller
         return ucfirst(trim(preg_replace('/\s+/', ' ', str_replace(['_', '-'], ' ', $key))));
     }
 
+    private function pageHeaderRows(Collection $rows, array $keys): array
+    {
+        $name = $rows->firstWhere('section_title', $keys[0]) ?? $rows->first();
+        $subtitle = $rows->firstWhere('section_title', $keys[1]) ?? $rows->values()->get(1);
+        abort_unless($name && $subtitle, 404);
+
+        return ['name' => $name, 'subtitle' => $subtitle];
+    }
+
+    private function pageHeaderContent(Collection $rows, object $row, string $field, string $key): string
+    {
+        $first = $rows->first();
+        if ($first->section_title === 'rich_content') {
+            if ($row->section_title === $key) {
+                return (string) $row->section_content;
+            }
+
+            $content = (string) $first->section_content;
+            $pattern = $field === 'name'
+                ? '/^\s*<h1\b[^>]*>(.*?)<\/h1>/is'
+                : '/^\s*<h1\b[^>]*>.*?<\/h1>\s*<p\b[^>]*>(.*?)<\/p>/is';
+
+            if (preg_match($pattern, $content, $matches)) {
+                return trim(html_entity_decode(strip_tags($matches[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+
+            return $field === 'name' ? '' : (string) $row->section_content;
+        }
+
+        return (string) $row->section_content;
+    }
+
     public function updatePage(Request $request, $id)
     {
         abort_unless(array_key_exists($id, self::PAGES), 404);
 
-        $ids = DB::table('pages')->where('template_id', self::TEMPLATE)->where('page_name', $id)->pluck('id')->map(fn ($v) => (string) $v)->all();
+        $rows = DB::table('pages')->where('template_id', self::TEMPLATE)->where('page_name', $id)->orderBy('id')->get();
+        $ids = $rows->pluck('id')->map(fn ($v) => (string) $v)->all();
         abort_unless($ids, 404);
-        $isPolicyPage = in_array($id, ['privacy', 'refund', 'terms'], true);
+        $isRichTextPage = in_array($id, ['about', 'privacy', 'refund', 'terms'], true);
+        $headerKeys = self::PAGE_HEADER_FIELDS[$id] ?? null;
+        $headerRows = $headerKeys ? $this->pageHeaderRows($rows, $headerKeys) : null;
         $seo = $id !== 'footer';
 
         $rules = [
             'title'       => [$seo ? 'required' : 'nullable', 'string', 'max:1000'],
             'description' => [$seo ? 'required' : 'nullable', 'string', 'max:2000'],
             'keywords'    => [$seo ? 'required' : 'nullable', 'string', 'max:2000'],
+            'sections'    => 'required|array',
+            'sections.*'  => 'nullable|string|max:65000',
         ];
 
-        if ($isPolicyPage) {
+        if ($headerRows) {
+            $rules['sections.' . $headerRows['name']->id] = 'required|string|max:255';
+            $rules['sections.' . $headerRows['subtitle']->id] = 'nullable|string|max:65000';
+        }
+
+        if ($isRichTextPage) {
             $rules['policy_content'] = 'required|string|max:500000';
-        } else {
-            $rules['sections'] = 'required|array';
-            $rules['sections.*'] = 'nullable|string|max:65000';
         }
 
         $request->validate($rules, [], [
@@ -176,10 +246,22 @@ class GoBizOriginalController extends Controller
 
         // Only rows of this page can be changed
         $sections = collect($request->input('sections'))->only($ids);
+        $richContentRow = $isRichTextPage ? $rows->values()->get(2) : null;
+        abort_unless(! $isRichTextPage || $richContentRow, 404);
 
-        DB::transaction(function () use ($sections, $ids, $id, $isPolicyPage, $seo, $request) {
-            if ($isPolicyPage) {
-                DB::table('pages')->where('template_id', self::TEMPLATE)->where('id', $ids[0])->update([
+        DB::transaction(function () use ($sections, $ids, $id, $isRichTextPage, $headerKeys, $headerRows, $richContentRow, $seo, $request) {
+            if ($isRichTextPage) {
+                foreach (['name', 'subtitle'] as $field) {
+                    $row = $headerRows[$field];
+                    $content = $request->input('sections.' . $row->id);
+                    DB::table('pages')->where('template_id', self::TEMPLATE)->where('id', $row->id)->update([
+                        'section_title'   => $headerKeys[$field === 'name' ? 0 : 1],
+                        'section_content' => $content === '' ? null : $content,
+                        'updated_at'      => now(),
+                    ]);
+                }
+
+                DB::table('pages')->where('template_id', self::TEMPLATE)->where('id', $richContentRow->id)->update([
                     'section_title'   => 'rich_content',
                     'section_content' => $this->cleanBody($request->input('policy_content')),
                     'updated_at'      => now(),
@@ -209,17 +291,20 @@ class GoBizOriginalController extends Controller
     {
         $first = $rows->first();
         if ($first->section_title === 'rich_content') {
-            return (string) $first->section_content;
+            $content = (string) $first->section_content;
+            $content = preg_replace('/^\s*<h1\b[^>]*>.*?<\/h1>\s*/is', '', $content, 1) ?? $content;
+
+            return preg_replace('/^\s*<p\b[^>]*>.*?<\/p>\s*/is', '', $content, 1) ?? $content;
         }
 
-        return $rows->values()->reduce(function (string $html, $row, int $index) {
+        return $rows->slice(2)->values()->reduce(function (string $html, $row) {
             $content = trim((string) $row->section_content);
             if ($content === '') {
                 return $html;
             }
 
             $content = htmlspecialchars((string) __($content), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-            $tag = $index === 0 ? 'h1' : (str_ends_with((string) $row->section_title, '_title') ? 'h2' : 'p');
+            $tag = str_ends_with((string) $row->section_title, '_title') ? 'h2' : 'p';
 
             return $html . '<' . $tag . '>' . $content . '</' . $tag . '>';
         }, '');

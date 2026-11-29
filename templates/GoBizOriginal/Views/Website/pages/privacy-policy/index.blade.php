@@ -11,11 +11,10 @@
             $richPolicy = collect($privacyPage)->firstWhere('section_title', 'rich_content');
         @endphp
         @if ($richPolicy)
-            <div class="container mx-auto px-4">
-                <div class="prose prose-lg prose-slate max-w-none">
-                    {!! \Mews\Purifier\Facades\Purifier::clean($richPolicy->section_content) !!}
-                </div>
-            </div>
+            @include('GoBizOriginal::Website.pages.partials.rich-content', [
+                'pageRows' => $privacyPage,
+                'headerKeys' => ['privacy_title', 'privacy_content_description'],
+            ])
         @else
         <div class="container mx-auto px-4">
             <div class="max-w-full mx-auto mb-20">
