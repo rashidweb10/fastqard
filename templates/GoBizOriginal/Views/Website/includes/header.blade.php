@@ -651,8 +651,8 @@
                         </button>
                     </div>
                 </div>
-                <div class="w-full lg:w-1/2 p-6 hidden md:block mobile-banner">
-                    <img class="block mx-auto w-50" src="{{ asset($template_config->banner_image) }}"
+                <div class="w-full lg:w-1/2 p-3 hidden md:block mobile-banner">
+                    <img class="block" src="{{ asset($template_config->banner_image) }}"
                         alt="{{ config('app.name') }}">
                 </div>
             </div>
