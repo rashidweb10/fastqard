@@ -6,11 +6,15 @@
         @php
             $aboutRows = collect($aboutPage);
             $aboutContent = $aboutRows->firstWhere('section_title', 'rich_content');
+            $aboutTitle = $aboutRows->firstWhere('section_title', 'about_section_title');
+            $aboutImage = $aboutRows->firstWhere('section_title', 'about_image');
         @endphp
         @if ($aboutContent)
             @include('GoBizOriginal::Website.pages.partials.rich-content', [
                 'pageRows' => $aboutPage,
                 'headerKeys' => ['about_content_title', 'about_content_description'],
+                'contentTitle' => (string) ($aboutTitle->section_content ?? ''),
+                'imageUrl' => !empty($aboutImage?->section_content) ? asset($aboutImage->section_content) : null,
             ])
         @else
             <div class="container mx-auto px-4">

@@ -6,7 +6,7 @@ import { Head, useForm } from "@inertiajs/react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FieldError, Input, Label, PageHeader, RichTextEditor, Textarea } from "@gobiz/admin";
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, FieldError, ImageInput, Input, Label, PageHeader, RichTextEditor, Textarea } from "@gobiz/admin";
 
 type Field = { id: number; label: string; content: string };
 type Group = { name: string; fields: Field[] };
@@ -15,6 +15,9 @@ type Props = {
     page: { key: string; name: string; path: string | null };
     groups: Group[];
     policyContent: string | null;
+    aboutTitle: string;
+    aboutImage: string | null;
+    maxUploadKb: number;
     seo: Seo | null;
     siteUrl: string;
 };
@@ -22,11 +25,13 @@ type Props = {
 /** Short values (titles, button text, links) get a one-line input; longer text a textarea */
 const isShort = (field: Field) => field.content.length <= 80 && !field.content.includes("\n") && !/description|answer|content|text$/i.test(field.label);
 
-export default function EditPage({ page, groups, policyContent, seo, siteUrl }: Props) {
+export default function EditPage({ page, groups, policyContent, aboutTitle, aboutImage, maxUploadKb, seo, siteUrl }: Props) {
     const { t } = useTranslation();
     const form = useForm({
         sections: Object.fromEntries(groups.flatMap((group) => group.fields.map((field) => [String(field.id), field.content]))) as Record<string, string>,
         policy_content: policyContent ?? "",
+        about_title: aboutTitle,
+        about_image: null as File | null,
         title: seo?.title ?? "",
         description: seo?.description ?? "",
         keywords: seo?.keywords ?? "",
@@ -36,7 +41,11 @@ export default function EditPage({ page, groups, policyContent, seo, siteUrl }: 
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        form.post(route("admin.web-template.gobiz-original.update-page", page.key), { preserveScroll: true });
+        form.post(route("admin.web-template.gobiz-original.update-page", page.key), {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => form.setData("about_image", null),
+        });
     };
 
     const setSection = (id: number, value: string) => setData("sections", { ...data.sections, [String(id)]: value });
@@ -124,18 +133,54 @@ export default function EditPage({ page, groups, policyContent, seo, siteUrl }: 
                         </Card>
                     ))}
 
+                    {page.key === "about" && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>{t("About section")}</CardTitle>
+                            </CardHeader>
+                            <CardContent className="grid gap-5">
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="about_title">{t("Title")}</Label>
+                                    <Input
+                                        id="about_title"
+                                        value={data.about_title}
+                                        onChange={(event) => setData("about_title", event.target.value)}
+                                        aria-invalid={!!errors.about_title}
+                                        maxLength={255}
+                                        required
+                                    />
+                                    <FieldError message={errors.about_title} />
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <Label>{t("Image")}</Label>
+                                    <ImageInput
+                                        value={data.about_image}
+                                        currentUrl={aboutImage}
+                                        onChange={(file) => setData("about_image", file)}
+                                        maxKb={maxUploadKb}
+                                        invalid={!!errors.about_image}
+                                        previewClassName="aspect-[4/3] w-48"
+                                    />
+                                    <FieldError message={errors.about_image} />
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+
                     {policyContent !== null && (
                         <Card>
                             <CardHeader>
-                                <CardTitle>{t("Page content")}</CardTitle>
+                                <CardTitle>{page.key === "about" ? t("Description") : t("Page content")}</CardTitle>
                                 <CardDescription>
                                     {t(
-                                        "Edit the complete page content and formatting.",
+                                        page.key === "about"
+                                            ? "Edit the description shown beside the About image."
+                                            : "Edit the complete page content and formatting.",
                                     )}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="flex flex-col gap-2">
-                                <Label>{t("Content")}</Label>
+                                <Label>{page.key === "about" ? t("Description") : t("Content")}</Label>
                                 <RichTextEditor
                                     value={data.policy_content}
                                     onChange={(html) =>

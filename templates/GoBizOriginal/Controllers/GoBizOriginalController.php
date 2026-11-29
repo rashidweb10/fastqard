@@ -126,6 +126,9 @@ class GoBizOriginalController extends Controller
         $isRichTextPage = in_array($id, ['about', 'privacy', 'refund', 'terms'], true);
         $headerKeys = self::PAGE_HEADER_FIELDS[$id] ?? null;
         $headerRows = $headerKeys ? $this->pageHeaderRows($rows, $headerKeys) : null;
+        $aboutFields = $id === 'about' ? $this->aboutFieldRows($rows, $headerRows) : ['title' => null, 'image' => null];
+        $aboutTitleRow = $aboutFields['title'];
+        $aboutImageRow = $aboutFields['image'];
         $headerGroup = $headerRows ? collect([[
             'name'   => __('Page details'),
             'fields' => [
@@ -161,6 +164,9 @@ class GoBizOriginalController extends Controller
             'page'    => ['key' => $id, 'name' => __(self::PAGES[$id][0]), 'path' => self::PAGES[$id][1]],
             'groups'  => $groups,
             'policyContent' => $isRichTextPage ? $this->policyContent($rows) : null,
+            'aboutTitle' => $aboutTitleRow?->section_title === 'about_section_title' ? (string) $aboutTitleRow->section_content : '',
+            'aboutImage' => $aboutImageRow?->section_title === 'about_image' && ! empty($aboutImageRow->section_content) ? asset($aboutImageRow->section_content) : null,
+            'maxUploadKb' => (int) env('SIZE_LIMIT', 2048),
             // The footer is shared by every page, so it has no search engine details
             'seo'     => $id === 'footer' ? null : [
                 'title'       => (string) $first->title,
@@ -193,7 +199,6 @@ class GoBizOriginalController extends Controller
             if ($row->section_title === $key) {
                 return (string) $row->section_content;
             }
-
             $content = (string) $first->section_content;
             $pattern = $field === 'name'
                 ? '/^\s*<h1\b[^>]*>(.*?)<\/h1>/is'
@@ -209,6 +214,25 @@ class GoBizOriginalController extends Controller
         return (string) $row->section_content;
     }
 
+    private function aboutFieldRows(Collection $rows, ?array $headerRows): array
+    {
+        $title = $rows->firstWhere('section_title', 'about_section_title');
+        $image = $rows->firstWhere('section_title', 'about_image');
+        $reservedIds = collect($headerRows ?? [])->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        if ($contentRow = $rows->firstWhere('section_title', 'rich_content') ?? $rows->values()->get(2)) {
+            $reservedIds[] = (string) $contentRow->id;
+        }
+
+        $available = $rows->reject(fn ($row) => in_array((string) $row->id, $reservedIds, true)
+            || in_array($row->section_title, ['rich_content', 'about_section_title', 'about_image'], true));
+
+        $title = $title ?? $available->first();
+        $image = $image ?? $available->first(fn ($row) => ! $title || (string) $row->id !== (string) $title->id);
+
+        return ['title' => $title, 'image' => $image];
+    }
+
     public function updatePage(Request $request, $id)
     {
         abort_unless(array_key_exists($id, self::PAGES), 404);
@@ -217,8 +241,12 @@ class GoBizOriginalController extends Controller
         $ids = $rows->pluck('id')->map(fn ($v) => (string) $v)->all();
         abort_unless($ids, 404);
         $isRichTextPage = in_array($id, ['about', 'privacy', 'refund', 'terms'], true);
+        $isAbout = $id === 'about';
         $headerKeys = self::PAGE_HEADER_FIELDS[$id] ?? null;
         $headerRows = $headerKeys ? $this->pageHeaderRows($rows, $headerKeys) : null;
+        $aboutFields = $isAbout ? $this->aboutFieldRows($rows, $headerRows) : ['title' => null, 'image' => null];
+        $aboutTitleRow = $aboutFields['title'];
+        $aboutImageRow = $aboutFields['image'];
         $seo = $id !== 'footer';
 
         $rules = [
@@ -237,6 +265,10 @@ class GoBizOriginalController extends Controller
         if ($isRichTextPage) {
             $rules['policy_content'] = 'required|string|max:500000';
         }
+        if ($isAbout) {
+            $rules['about_title'] = 'required|string|max:255';
+            $rules['about_image'] = ['nullable', 'file', self::IMAGE_RULE, 'max:' . env('SIZE_LIMIT', 2048)];
+        }
 
         $request->validate($rules, [], [
             'title'       => __('meta title'),
@@ -244,12 +276,22 @@ class GoBizOriginalController extends Controller
             'keywords'    => __('meta keywords'),
         ]);
 
+        $aboutImagePath = null;
+        if ($isAbout && $request->hasFile('about_image')) {
+            $aboutImagePath = $this->uploadImage($request->file('about_image'), 'uploads/pages');
+            if (! $aboutImagePath) {
+                return back()->withErrors(['about_image' => __('The image could not be saved.')])->withInput();
+            }
+        }
+
         // Only rows of this page can be changed
         $sections = collect($request->input('sections'))->only($ids);
-        $richContentRow = $isRichTextPage ? $rows->values()->get(2) : null;
+        $richContentRow = $isRichTextPage
+            ? ($rows->firstWhere('section_title', 'rich_content') ?? $rows->values()->get(2))
+            : null;
         abort_unless(! $isRichTextPage || $richContentRow, 404);
 
-        DB::transaction(function () use ($sections, $ids, $id, $isRichTextPage, $headerKeys, $headerRows, $richContentRow, $seo, $request) {
+        DB::transaction(function () use ($sections, $ids, $id, $isRichTextPage, $isAbout, $headerKeys, $headerRows, $richContentRow, $aboutTitleRow, $aboutImageRow, $aboutImagePath, $seo, $request) {
             if ($isRichTextPage) {
                 foreach (['name', 'subtitle'] as $field) {
                     $row = $headerRows[$field];
@@ -266,6 +308,37 @@ class GoBizOriginalController extends Controller
                     'section_content' => $this->cleanBody($request->input('policy_content')),
                     'updated_at'      => now(),
                 ]);
+
+                if ($isAbout) {
+                    $aboutFields = [
+                        [$aboutTitleRow, 'about_section_title', $request->input('about_title')],
+                        [
+                            $aboutImageRow,
+                            'about_image',
+                            $aboutImagePath ?? ($aboutImageRow?->section_title === 'about_image' ? $aboutImageRow->section_content : null),
+                        ],
+                    ];
+
+                    foreach ($aboutFields as [$row, $field, $content]) {
+                        $values = [
+                            'section_name'    => 'about',
+                            'section_title'   => $field,
+                            'section_content' => $content === '' ? null : $content,
+                            'updated_at'      => now(),
+                        ];
+
+                        if ($row) {
+                            DB::table('pages')->where('template_id', self::TEMPLATE)->where('id', $row->id)->update($values);
+                        } else {
+                            DB::table('pages')->insert($values + [
+                                'template_id' => self::TEMPLATE,
+                                'page_name'   => 'about',
+                                'status'      => 'active',
+                                'created_at'  => now(),
+                            ]);
+                        }
+                    }
+                }
             } else {
                 foreach ($sections as $rowId => $content) {
                     DB::table('pages')->where('template_id', self::TEMPLATE)->where('id', $rowId)->update([
@@ -290,8 +363,13 @@ class GoBizOriginalController extends Controller
     private function policyContent(Collection $rows): string
     {
         $first = $rows->first();
-        if ($first->section_title === 'rich_content') {
-            $content = (string) $first->section_content;
+        $richContent = $rows->firstWhere('section_title', 'rich_content');
+        if ($richContent) {
+            $content = (string) $richContent->section_content;
+            if ((string) $first->id !== (string) $richContent->id) {
+                return $content;
+            }
+
             $content = preg_replace('/^\s*<h1\b[^>]*>.*?<\/h1>\s*/is', '', $content, 1) ?? $content;
 
             return preg_replace('/^\s*<p\b[^>]*>.*?<\/p>\s*/is', '', $content, 1) ?? $content;

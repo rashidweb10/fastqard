@@ -39,7 +39,25 @@
             @endif
         </div>
     @endif
-    <div class="prose prose-lg prose-slate max-w-none">
-        {!! \Mews\Purifier\Facades\Purifier::clean($body) !!}
-    </div>
+    @if (!empty($contentTitle) || !empty($imageUrl))
+        <div class="{{ !empty($imageUrl) ? 'grid items-center gap-6 lg:grid-cols-2' : '' }}">
+            <div>
+                @if (!empty($contentTitle))
+                    <h2 class="mb-5 font-heading text-3xl font-semibold text-gray-900 break-words">{{ __($contentTitle) }}</h2>
+                @endif
+                <div class="prose prose-lg prose-slate max-w-none">
+                    {!! \Mews\Purifier\Facades\Purifier::clean($body) !!}
+                </div>
+            </div>
+            @if (!empty($imageUrl))
+                <div class="overflow-hidden rounded-2xl">
+                    <img src="{{ $imageUrl }}" alt="{{ $contentTitle ?: $pageName }}" class="h-full max-h-[560px] min-h-[280px] w-full rounded-2xl object-cover" loading="lazy">
+                </div>
+            @endif
+        </div>
+    @else
+        <div class="prose prose-lg prose-slate max-w-none">
+            {!! \Mews\Purifier\Facades\Purifier::clean($body) !!}
+        </div>
+    @endif
 </div>
