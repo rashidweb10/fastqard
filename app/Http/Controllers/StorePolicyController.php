@@ -18,6 +18,7 @@ use Artesaos\SEOTools\Facades\SEOTools;
 use Illuminate\Support\Facades\Session;
 use Artesaos\SEOTools\Facades\OpenGraph;
 use App\Support\Store\StoreTheme;
+use App\Support\ShareMessage;
 
 class StorePolicyController extends Controller
 {
@@ -142,6 +143,7 @@ class StorePolicyController extends Controller
                 $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
             }
 
+            $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
             $url          = urlencode($url);
             $shareContent = urlencode($shareContent);
 

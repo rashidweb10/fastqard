@@ -122,6 +122,8 @@ export default function GeneralSettings({
         { code: "{ business_name }", label: t("Business name") },
         { code: "{ business_url }", label: t("Business card link") },
         { code: "{ appName }", label: t("Website name") },
+        { code: "{ business_email }", label: t("Email") },
+        { code: "{ business_phone }", label: t("Phone Number") },
     ];
     const languageName = (code: string) =>
         options.languages.find((language) => language.value === code)?.label ??

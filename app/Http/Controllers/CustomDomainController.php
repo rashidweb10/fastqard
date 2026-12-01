@@ -42,6 +42,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use App\Support\Store\StoreTheme;
+use App\Support\ShareMessage;
 
 class CustomDomainController extends Controller
 {
@@ -336,6 +337,7 @@ class CustomDomainController extends Controller
                             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
                         }
 
+                        $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
                         $url          = urlencode($url);
                         $shareContent = urlencode($shareContent);
 
@@ -525,6 +527,7 @@ class CustomDomainController extends Controller
                             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
                         }
 
+                        $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
                         $url          = urlencode($url);
                         $shareContent = urlencode($shareContent);
 

@@ -30,6 +30,7 @@ use App\StoreCategory;
 use App\StoreProduct;
 use App\Support\Store\ProductOptions;
 use App\Support\Store\StoreTheme;
+use App\Support\ShareMessage;
 use App\Testimonial;
 use Artesaos\SEOTools\Facades\JsonLd;
 use Artesaos\SEOTools\Facades\OpenGraph;
@@ -333,6 +334,7 @@ class ProfileController extends Controller
                             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
                         }
 
+                        $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
                         $url          = urlencode($url);
                         $shareContent = urlencode($shareContent);
 
@@ -543,6 +545,7 @@ class ProfileController extends Controller
                             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
                         }
 
+                        $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
                         $url          = urlencode($url);
                         $shareContent = urlencode($shareContent);
 
@@ -707,6 +710,7 @@ class ProfileController extends Controller
                 $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
             }
 
+            $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
             $url          = urlencode($url);
             $shareContent = urlencode($shareContent);
 
@@ -829,6 +833,7 @@ class ProfileController extends Controller
                 $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
             }
 
+            $shareContent = ShareMessage::replaceAccountContactDetails($shareContent, $business_card_details->user_id);
             $url          = urlencode($url);
             $shareContent = urlencode($shareContent);
 
