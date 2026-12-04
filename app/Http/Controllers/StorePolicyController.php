@@ -134,6 +134,7 @@ class StorePolicyController extends Controller
             $shareContent = $config[30]->config_value;
             $shareContent = str_replace("{ business_name }", $business_name, $shareContent);
             $shareContent = str_replace("{ business_url }", $url, $shareContent);
+            $shareContent = ShareMessage::replaceCardDetails($shareContent, $card_details->title, $card_details->web_url);
             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
 
             // If branding enabled, then show app name.

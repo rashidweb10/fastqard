@@ -6,6 +6,15 @@ use Illuminate\Support\Facades\DB;
 
 class ShareMessage
 {
+    public static function replaceCardDetails(string $message, ?string $title, ?string $webUrl): string
+    {
+        return str_replace(
+            ['{ business_title }', '{ web_url }'],
+            [$title ?? '', $webUrl ?? ''],
+            $message
+        );
+    }
+
     public static function replaceAccountContactDetails(string $message, string $userId): string
     {
         if (! str_contains($message, '{ business_email }') && ! str_contains($message, '{ business_phone }')) {
