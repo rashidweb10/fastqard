@@ -131,6 +131,7 @@ class CreateController extends Controller
             'title'       => 'required',
             'cover_type'  => 'required',
             'subtitle'    => 'required',
+            'web_url'     => 'nullable|url|max:2048',
             'description' => 'required',
         ]);
 
@@ -276,6 +277,7 @@ class CreateController extends Controller
                     $card->card_type   = 'vcard';
                     $card->title       = $request->title;
                     $card->sub_title   = $request->subtitle;
+                    $card->web_url     = $request->filled('web_url') ? $request->web_url : null;
                     $card->description = $request->description;
 
                     if ($request->type == 'custom') {
