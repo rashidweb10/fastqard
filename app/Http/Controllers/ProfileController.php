@@ -323,7 +323,6 @@ class ProfileController extends Controller
                         $profile       = URL::to('/') . "/" . $business_card_details->cover;
 
                         $shareContent = $config[30]->config_value;
-                        $shareContent = str_replace("{ business_name }", $business_name, $shareContent);
                         $shareContent = str_replace("{ business_url }", $url, $shareContent);
                         $shareContent = ShareMessage::replaceCardDetails($shareContent, $card_details->title, $card_details->web_url);
                         $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
@@ -536,7 +535,6 @@ class ProfileController extends Controller
                         $profile       = URL::to('/') . "/" . $business_card_details->cover;
 
                         $shareContent = $config[30]->config_value;
-                        $shareContent = str_replace("{ business_name }", $business_name, $shareContent);
                         $shareContent = str_replace("{ business_url }", $url, $shareContent);
                         $shareContent = ShareMessage::replaceCardDetails($shareContent, $card_details->title, $card_details->web_url);
 
@@ -702,7 +700,6 @@ class ProfileController extends Controller
             $profile       = URL::to('/') . "/" . $business_card_details->cover;
 
             $shareContent = $config[30]->config_value;
-            $shareContent = str_replace("{ business_name }", $business_name, $shareContent);
             $shareContent = str_replace("{ business_url }", $url, $shareContent);
             $shareContent = ShareMessage::replaceCardDetails($shareContent, $card_details->title, $card_details->web_url);
             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
@@ -825,7 +822,6 @@ class ProfileController extends Controller
             $profile       = URL::to('/') . "/" . $business_card_details->cover;
 
             $shareContent = $config[30]->config_value;
-            $shareContent = str_replace("{ business_name }", $business_name, $shareContent);
             $shareContent = str_replace("{ business_url }", $url, $shareContent);
             $shareContent = ShareMessage::replaceCardDetails($shareContent, $card_details->title, $card_details->web_url);
             $shareContent = str_replace("{ appName }", $config[0]->config_value, $shareContent);
