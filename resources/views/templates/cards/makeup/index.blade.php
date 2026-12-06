@@ -2126,6 +2126,7 @@
         @endif
     </script>
     <!-- End Scripts -->
+    @include('templates.cards.includes.website-link')
 </body>
 
 </html>
