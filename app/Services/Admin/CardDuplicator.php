@@ -51,6 +51,8 @@ class CardDuplicator
         $duplicateCard->title = $source->title . ' (Duplicate)';
         $duplicateCard->sub_title = $source->sub_title;
         $duplicateCard->web_url = $source->web_url;
+        $duplicateCard->google_maps_url = $source->google_maps_url;
+        $duplicateCard->google_maps_resolved_url = $source->google_maps_resolved_url;
         $duplicateCard->description = $source->description;
         $duplicateCard->enquiry_email = $source->enquiry_email;
         $duplicateCard->appointment_receive_email = $source->appointment_receive_email;

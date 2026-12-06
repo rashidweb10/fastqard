@@ -341,6 +341,13 @@
                                                         placeholder="https://example.com">
                                                 </div>
 
+                                                <div class="col-md-12">
+                                                    <label class="form-label" for="google_maps_url">{{ __('Google Maps URL') }}</label>
+                                                    <input type="url" class="form-control" name="google_maps_url" id="google_maps_url"
+                                                        value="{{ old('google_maps_url', $business_card->google_maps_url) }}"
+                                                        placeholder="https://maps.app.goo.gl/...">
+                                                </div>
+
                                                 <!-- Description TinyMCE -->
                                                 <div class="col-12">
                                                     <label class="form-label required"

@@ -17,6 +17,7 @@ use App\Services\ReservedLinks;
 use App\Helpers\StorageHelper;
 use App\Http\Controllers\Controller;
 use App\Setting;
+use App\Support\GoogleMapsUrlResolver;
 use App\Theme;
 use App\User;
 use Illuminate\Http\Request;
@@ -132,6 +133,14 @@ class CreateController extends Controller
             'cover_type'  => 'required',
             'subtitle'    => 'required',
             'web_url'     => 'nullable|url|max:2048',
+            'google_maps_url' => [
+                'nullable',
+                'url:https',
+                'max:2048',
+                fn($attribute, $value, $fail) => $value && !GoogleMapsUrlResolver::supports($value)
+                    ? $fail(__('Please enter a valid Google Maps URL.'))
+                    : null,
+            ],
             'description' => 'required',
         ]);
 
@@ -278,6 +287,8 @@ class CreateController extends Controller
                     $card->title       = $request->title;
                     $card->sub_title   = $request->subtitle;
                     $card->web_url     = $request->filled('web_url') ? $request->web_url : null;
+                    $card->google_maps_url = $request->filled('google_maps_url') ? $request->google_maps_url : null;
+                    $card->google_maps_resolved_url = GoogleMapsUrlResolver::resolve($request->input('google_maps_url'));
                     $card->description = $request->description;
 
                     if ($request->type == 'custom') {

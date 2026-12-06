@@ -2085,6 +2085,7 @@
             });
         @endif
     </script>
+    @include('templates.cards.includes.google-map-section')
     @include('templates.cards.includes.website-link')
 </body>
 
