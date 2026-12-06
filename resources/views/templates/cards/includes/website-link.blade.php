@@ -75,6 +75,14 @@
             opacity: 0.68;
         }
 
+        /* Keep the language control opposite the website link in RTL layouts. */
+        [dir="rtl"] .business-card-language-switcher,
+        [dir="rtl"] #langSwitcherContainer,
+        [dir="rtl"] .custom-lang-switcher {
+            right: 16px !important;
+            left: auto !important;
+        }
+
         @media (max-width: 380px) {
             .fastqard-website-link {
                 top: 12px;
