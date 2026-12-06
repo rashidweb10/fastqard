@@ -402,16 +402,13 @@
                                 <!-- Start contact with icon, title and description -->
                                 @if (!empty($feature_details) && count($feature_details) > 0)
                                     @php
-                                        // Excluded types
+                                        // Exclude only features rendered in their own sections.
                                         $excludedTypes = [
-                                            'email',
                                             'tel',
-                                            'instagram',
                                             'address',
                                             'map',
                                             'iframe',
                                             'youtube',
-                                            'facebook',
                                         ];
 
                                         // Filter the feature details to only include non-excluded types

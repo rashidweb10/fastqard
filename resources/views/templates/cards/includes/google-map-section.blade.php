@@ -242,7 +242,9 @@
             const root = scope instanceof Element && scope.matches('.vcard-container')
                 ? scope
                 : scope.querySelector('.vcard-container') ||
-                    (scope instanceof Element && scope.matches('#profile') ? scope : scope.querySelector('#profile')) ||
+                    (scope instanceof Element && scope.matches('#content-screen, #profile')
+                        ? scope
+                        : scope.querySelector('#content-screen, #profile')) ||
                     scope;
             const normalizedTitle = normalize(cardTitle);
             const normalizedSubtitle = normalize(cardSubtitle);
