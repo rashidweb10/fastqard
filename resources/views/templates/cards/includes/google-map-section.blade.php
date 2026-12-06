@@ -239,7 +239,11 @@
             const descriptionSnippet = @json($mapDescriptionSnippet);
             const normalize = (value) => (value || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase();
             const scope = document.querySelector('.vcard-container, #content-screen, #profile, main') || document;
-            const root = scope.querySelector('.vcard-container') || scope.querySelector('#profile') || scope;
+            const root = scope instanceof Element && scope.matches('.vcard-container')
+                ? scope
+                : scope.querySelector('.vcard-container') ||
+                    (scope instanceof Element && scope.matches('#profile') ? scope : scope.querySelector('#profile')) ||
+                    scope;
             const normalizedTitle = normalize(cardTitle);
             const normalizedSubtitle = normalize(cardSubtitle);
             const normalizedDescription = normalize(descriptionSnippet);
