@@ -858,7 +858,6 @@
             updateQr(`{{ route('dynamic.card', $business_card_details->card_id) }}`);
         };
     </script>
-    @include('templates.cards.includes.website-link')
 </body>
 
 </html>

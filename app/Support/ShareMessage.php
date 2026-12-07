@@ -6,12 +6,25 @@ use Illuminate\Support\Facades\DB;
 
 class ShareMessage
 {
-    public static function replaceCardDetails(string $message, ?string $title, ?string $webUrl): string
+    public static function replaceCardDetails(string $message, ?string $title, ?string $cardId = null): string
     {
+        $firstLinkUrl = null;
+
+        if ($cardId && preg_match('/\{\s*web_url\s*\}/', $message)) {
+            $firstLink = DB::table('business_fields')
+                ->where('card_id', $cardId)
+                ->where('type', 'url')
+                ->orderBy('id')
+                ->get(['content'])
+                ->first(static fn ($field) => trim((string) $field->content) !== '');
+
+            $firstLinkUrl = $firstLink ? trim((string) $firstLink->content) : null;
+        }
+
         return preg_replace_callback(
             '/\{\s*(business_title|web_url)\s*\}/',
-            static function (array $matches) use ($title, $webUrl): string {
-                return $matches[1] === 'business_title' ? ($title ?? '') : ($webUrl ?? '');
+            static function (array $matches) use ($title, $firstLinkUrl): string {
+                return $matches[1] === 'business_title' ? ($title ?? '') : ($firstLinkUrl ?? '');
             },
             $message
         );

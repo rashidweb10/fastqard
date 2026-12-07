@@ -297,13 +297,6 @@
                                                 placeholder="{{ __('Location / Job title') }}" required>
                                         </div>
 
-                                        <!-- Website URL -->
-                                        <div class="col-md-12">
-                                            <label class="form-label" for="web_url">{{ __('Website URL') }}</label>
-                                            <input type="url" class="form-control" name="web_url" id="web_url"
-                                                value="{{ old('web_url') }}" placeholder="https://example.com">
-                                        </div>
-
                                         <!-- Description TinyMCE -->
                                         <div class="col-12">
                                             <label class="form-label required"

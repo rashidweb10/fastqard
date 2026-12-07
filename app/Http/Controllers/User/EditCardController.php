@@ -114,10 +114,6 @@ class EditCardController extends Controller
     // Update card
     public function updateBusinessCard(Request $request, $id)
     {
-        $request->validate([
-            'web_url' => 'nullable|url|max:2048',
-        ]);
-
         // Validator
         $validator = Validator::make($request->all(), [
             'theme_id'    => 'required',
@@ -298,7 +294,6 @@ class EditCardController extends Controller
             'card_url'    => $card_url,
             'title'       => $request->title,
             'sub_title'   => $request->subtitle,
-            'web_url'     => $request->filled('web_url') ? $request->web_url : null,
             'description' => $request->description,
         ]);
 
