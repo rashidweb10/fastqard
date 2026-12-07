@@ -17,7 +17,6 @@ use App\Services\ReservedLinks;
 use App\Http\Controllers\Controller;
 use App\Plan;
 use App\Setting;
-use App\Support\GoogleMapsUrlResolver;
 use App\Theme;
 use App\User;
 use Illuminate\Http\Request;
@@ -117,14 +116,6 @@ class EditCardController extends Controller
     {
         $request->validate([
             'web_url' => 'nullable|url|max:2048',
-            'google_maps_url' => [
-                'nullable',
-                'url:https',
-                'max:2048',
-                fn($attribute, $value, $fail) => $value && !GoogleMapsUrlResolver::supports($value)
-                    ? $fail(__('Please enter a valid Google Maps URL.'))
-                    : null,
-            ],
         ]);
 
         // Validator
@@ -308,8 +299,6 @@ class EditCardController extends Controller
             'title'       => $request->title,
             'sub_title'   => $request->subtitle,
             'web_url'     => $request->filled('web_url') ? $request->web_url : null,
-            'google_maps_url' => $request->filled('google_maps_url') ? $request->google_maps_url : null,
-            'google_maps_resolved_url' => GoogleMapsUrlResolver::resolve($request->input('google_maps_url')),
             'description' => $request->description,
         ]);
 

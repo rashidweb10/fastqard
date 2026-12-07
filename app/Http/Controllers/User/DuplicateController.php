@@ -120,8 +120,6 @@ class DuplicateController extends Controller
             $duplicateCard->title = $businessCard->title . ' (Duplicate)';
             $duplicateCard->sub_title = $businessCard->sub_title;
             $duplicateCard->web_url = $businessCard->web_url;
-            $duplicateCard->google_maps_url = $businessCard->google_maps_url;
-            $duplicateCard->google_maps_resolved_url = $businessCard->google_maps_resolved_url;
             $duplicateCard->description = $businessCard->description;
             $duplicateCard->enquiry_email = $businessCard->enquiry_email;
             $duplicateCard->appointment_receive_email = $businessCard->appointment_receive_email;

@@ -1795,7 +1795,6 @@
             // Additional logic can be added here as needed
         })();
     </script>
-    @include('templates.cards.includes.google-map-section')
     @include('templates.cards.includes.website-link')
 </body>
 
