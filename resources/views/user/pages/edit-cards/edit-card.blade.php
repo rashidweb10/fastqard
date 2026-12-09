@@ -172,7 +172,7 @@
                                                 <!-- Cover Type Select (TomSelect) -->
                                                 <div class="col-md-6" id="cover-type-section">
                                                     <label class="form-label required"
-                                                        for="coverType">{{ __('Cover type') }}</label>
+                                                        for="coverType">{{ __('Cover Type') }}</label>
                                                     <select id="coverType" name="cover_type" class="form-control cover_type"
                                                         required>
                                                         <option value="photo"
@@ -233,7 +233,7 @@
 
                                                 <!-- Logo File Input -->
                                                 <div class="col-md-6">
-                                                    <label class="form-label" for="logo">{{ __('Logo') }}</label>
+                                                    <label class="form-label" for="logo">{{ __('Logo / Profile Photo') }}</label>
                                                     <input type="file" class="form-control" id="logo"
                                                         accept=".jpeg,.jpg,.png,.gif,.svg">
                                                     <input type="hidden" name="logo" id="cropped_logo_input"
@@ -251,12 +251,12 @@
                                                 <!-- Title -->
                                                 <div class="col-md-6">
                                                     <label class="form-label required" for="titleInput">
-                                                        {{ __('Title') }}
+                                                        {{ __('Title / Full Name') }}
                                                     </label>
                                                     <input type="text" class="form-control" name="title"
                                                         id="{{ \Illuminate\Support\Str::contains($business_card->title, 'Duplicate') ? 'title' : 'default-title' }}"
                                                         value="{{ $business_card->title }}"
-                                                        placeholder="{{ __('Business name / Your name') }}" required>
+                                                        placeholder="{{ __('Title / Full Name') }}" required>
                                                 </div>
 
                                                 <!-- Personalized Link -->

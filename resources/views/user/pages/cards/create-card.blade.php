@@ -149,7 +149,7 @@
                                         <!-- Cover Type Select (TomSelect with matching styles) -->
                                         <div class="col-md-6" id="cover-type-section">
                                             <label class="form-label required"
-                                                for="coverType">{{ __('Cover type') }}</label>
+                                                for="coverType">{{ __('Cover Type') }}</label>
                                             <select id="coverType" name="cover_type" class="form-control cover_type"
                                                 required>
                                                 <option value="photo" selected>{{ __('Photo') }}</option>
@@ -211,7 +211,7 @@
 
                                         <!-- Logo File Input -->
                                         <div class="col-md-6">
-                                            <label class="form-label required" for="logo">{{ __('Logo') }}</label>
+                                            <label class="form-label required" for="logo">{{ __('Logo / Profile Photo') }}</label>
                                             <input type="file" class="form-control" id="logo"
                                                 accept=".jpeg,.jpg,.png,.gif,.svg" required>
                                             <input type="hidden" name="logo" id="cropped_logo_input">
@@ -242,12 +242,12 @@
                                         <!-- Title -->
                                         <div class="col-md-6">
                                             <label class="form-label required" for="title">
-                                                {{ __('Title') }}
+                                                {{ __('Title / Full Name') }}
                                             </label>
                                             <input type="text" class="form-control" name="title" id="title"
                                                 @if ($plan_details->personalized_link) onkeyup="convertToLink(this.value); checkLink()" @endif
                                                 value="{{ old('title') }}"
-                                                placeholder="{{ __('Business name / Your name') }}" required>
+                                                placeholder="{{ __('Title / Full Name') }}" required>
                                         </div>
 
                                         <!-- Personalized Link -->
