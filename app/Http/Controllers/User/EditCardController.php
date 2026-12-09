@@ -121,6 +121,7 @@ class EditCardController extends Controller
             'title'       => 'required',
             'cover_type'  => 'required',
             'subtitle'    => 'required',
+            'company_name' => 'nullable|string|max:255',
             'description' => 'required',
         ]);
 
@@ -294,6 +295,7 @@ class EditCardController extends Controller
             'card_url'    => $card_url,
             'title'       => $request->title,
             'sub_title'   => $request->subtitle,
+            'company_name' => $request->input('company_name'),
             'description' => $request->description,
         ]);
 

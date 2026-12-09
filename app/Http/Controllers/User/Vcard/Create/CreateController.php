@@ -131,6 +131,7 @@ class CreateController extends Controller
             'title'       => 'required',
             'cover_type'  => 'required',
             'subtitle'    => 'required',
+            'company_name' => 'nullable|string|max:255',
             'description' => 'required',
         ]);
 
@@ -276,6 +277,7 @@ class CreateController extends Controller
                     $card->card_type   = 'vcard';
                     $card->title       = $request->title;
                     $card->sub_title   = $request->subtitle;
+                    $card->company_name = $request->input('company_name');
                     $card->description = $request->description;
 
                     if ($request->type == 'custom') {

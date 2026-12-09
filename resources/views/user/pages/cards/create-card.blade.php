@@ -297,6 +297,13 @@
                                                 placeholder="{{ __('Sub Title / Designation') }}" required>
                                         </div>
 
+                                        <!-- Company Name -->
+                                        <div class="col-md-12">
+                                            <label class="form-label" for="company_name">{{ __('Company Name') }}</label>
+                                            <input type="text" class="form-control" name="company_name" id="company_name"
+                                                value="{{ old('company_name') }}" placeholder="{{ __('Company Name') }}">
+                                        </div>
+
                                         <!-- Description TinyMCE -->
                                         <div class="col-12">
                                             <label class="form-label required"
