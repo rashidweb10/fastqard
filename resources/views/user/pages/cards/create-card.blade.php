@@ -291,10 +291,10 @@
                                         <!-- Subtitle -->
                                         <div class="col-md-12">
                                             <label class="form-label required"
-                                                for="subtitle">{{ __('Sub Title') }}</label>
+                                                for="subtitle">{{ __('Sub Title / Designation') }}</label>
                                             <input type="text" class="form-control" name="subtitle" id="subtitle"
                                                 value="{{ old('subtitle') }}"
-                                                placeholder="{{ __('Location / Job title') }}" required>
+                                                placeholder="{{ __('Sub Title / Designation') }}" required>
                                         </div>
 
                                         <!-- Description TinyMCE -->
