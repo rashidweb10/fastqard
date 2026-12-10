@@ -216,6 +216,7 @@
                                     class="flex flex-col justify-start items-start ltr:ml-6 rtl:mr-6 ltr:lg:ml-9 rtl:lg:mr-9 ">
                                     {{-- Name --}}
                                     <h1 class="text-4xl lg:text-5xl font-extrabold head">
+                                        @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                                         {{ $business_card_details->title }}
                                     </h1>
                                     {{-- Job Title --}}

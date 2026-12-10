@@ -294,6 +294,7 @@
                                     <img src="{{ url($business_card_details->profile) }}" alt="{{ $business_card_details->title }}" class="h-36 w-36 rounded-full object-cover z-20 m-10" />
                                     <div class="flex flex-col justify-center items-center z-20 -mt-3">
                                         {{-- Name --}}
+                                        @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                                         <h1 class="text-4xl font-medium text-center">{{ $business_card_details->title }}</h1>
                                         {{-- Position --}}
                                         <p class="text-orange-400 font-bold text-md mt-2">{{ $card_details->sub_title }}</p>

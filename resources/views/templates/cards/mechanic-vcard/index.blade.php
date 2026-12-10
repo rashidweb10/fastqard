@@ -246,6 +246,7 @@
                                 <div class="profile-img-bracket-br"></div>
                             </div>
                             <div class="profile-text">
+                                @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                                 <h1 class="name gsap-slide-up">{{ $business_card_details->title }}</h1>
                                 <span class="title-badge gsap-slide-up">{{ $card_details->sub_title }}</span>
                                 @if (isset($business_card_details->description))

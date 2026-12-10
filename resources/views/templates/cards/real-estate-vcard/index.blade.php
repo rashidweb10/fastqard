@@ -258,6 +258,7 @@
                                     alt="{{ $business_card_details->title }}" class="profile-img gsap-scale" />
                                 <div class="profile-img-shine"></div>
                             </div>
+                            @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                             <h1 class="name gsap-slide-up">{{ $business_card_details->title }}</h1>
                             <div class="name-divider gsap-slide-up">
                                 <span class="name-divider__line"></span>

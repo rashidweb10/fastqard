@@ -278,6 +278,7 @@
                             <i class="fas fa-dog decor-icon anim-float" style="right: -15px; bottom: 20px"></i>
                             <img src="{{ url($business_card_details->profile) }}"
                                 alt="{{ $business_card_details->title }}" class="profile-img" />
+                            @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                             <h1 class="name">{{ $business_card_details->title }}</h1>
                             <p class="title">{{ $business_card_details->sub_title }}</p>
                             <p class="desc">

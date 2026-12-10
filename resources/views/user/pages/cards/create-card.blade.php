@@ -239,6 +239,13 @@
                                             </div>
                                         </div>
 
+                                        <!-- Company Name -->
+                                        <div class="col-md-12">
+                                            <label class="form-label" for="company_name">{{ __('Company Name') }}</label>
+                                            <input type="text" class="form-control" name="company_name" id="company_name"
+                                                value="{{ old('company_name') }}" placeholder="{{ __('Company Name') }}">
+                                        </div>
+
                                         <!-- Title -->
                                         <div class="col-md-6">
                                             <label class="form-label required" for="title">
@@ -287,7 +294,6 @@
                                                 </span>
                                             </div>
                                         </div>
-
                                         <!-- Subtitle -->
                                         <div class="col-md-12">
                                             <label class="form-label required"
@@ -295,13 +301,6 @@
                                             <input type="text" class="form-control" name="subtitle" id="subtitle"
                                                 value="{{ old('subtitle') }}"
                                                 placeholder="{{ __('Sub Title / Designation') }}" required>
-                                        </div>
-
-                                        <!-- Company Name -->
-                                        <div class="col-md-12">
-                                            <label class="form-label" for="company_name">{{ __('Company Name') }}</label>
-                                            <input type="text" class="form-control" name="company_name" id="company_name"
-                                                value="{{ old('company_name') }}" placeholder="{{ __('Company Name') }}">
                                         </div>
 
                                         <!-- Description TinyMCE -->

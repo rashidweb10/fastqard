@@ -284,6 +284,7 @@
                                 class="h-32 w-32 lg:w-36 lg:h-36 rounded-full object-contain z-20 border-[2px] border-blue-400" />
                             <div class="flex flex-col justify-start items-start ml-4 lg:ml-6 relative z-20 rtl:mr-4">
                                 {{-- Name --}}
+                                @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                                 <h1 class="text-xl lg:text-4xl font-bold">{{ $business_card_details->title }}</h1>
                                 {{-- Position --}}
                                 <p class="font-semibold text-md text-blue-500">

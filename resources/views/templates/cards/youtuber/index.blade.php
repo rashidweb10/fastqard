@@ -233,6 +233,7 @@
                                     class="flex items-center justify-between border border-gray-500 h-11 lg:h-14 rounded-full ml-6 lg:ml-16 overflow-hidden flex-grow">
                                     <!-- Text Section -->
                                     <div class="px-4 lg:px-6 text-white overflow-hidden whitespace-nowrap truncate flex-grow">
+                                        @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                                         {{ $business_card_details->title }}
                                     </div>
                                     <!-- Icon Section -->

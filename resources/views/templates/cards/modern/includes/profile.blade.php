@@ -11,6 +11,7 @@
     <div class="relative z-10">
         {{-- Name --}}
         <h1 class="lg:text-4xl text-3xl font-bold text-[#121212] title-text">
+            @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
             {{ $business_card_details->title }}
         </h1>
         {{-- Job Title --}}

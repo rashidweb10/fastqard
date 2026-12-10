@@ -239,6 +239,7 @@ if (!empty($custom_js)) {
                                     </p>
 
                                     <h1 class="sl-display text-4xl sm:text-5xl font-bold text-[#1A1617]" id="pName">
+                                        @if (!empty($business_card_details->company_name))<span class="business-card-company-name" style="display:block;font-size:1rem;font-weight:600;letter-spacing:normal;line-height:1.4;margin:1.25rem 0 .5rem;white-space:normal;overflow-wrap:anywhere">{{ $business_card_details->company_name }}</span>@endif
                                         {{ $business_card_details->title }}
                                     </h1>
 
