@@ -8,23 +8,51 @@ class ShareMessage
 {
     public static function replaceCardDetails(string $message, ?string $title, ?string $cardId = null): string
     {
-        $firstLinkUrl = null;
+        $values = [
+            'business_title' => $title ?? '',
+            'web_url' => '',
+            'business_email' => '',
+            'business_phone' => '',
+        ];
 
-        if ($cardId && preg_match('/\{\s*web_url\s*\}/', $message)) {
-            $firstLink = DB::table('business_fields')
+        if ($cardId && preg_match('/\{\s*business_title\s*\}/', $message)) {
+            $values['business_title'] = DB::table('business_cards')
                 ->where('card_id', $cardId)
-                ->where('type', 'url')
-                ->orderBy('id')
-                ->get(['content'])
-                ->first(static fn ($field) => trim((string) $field->content) !== '');
+                ->value('company_name') ?? '';
+        }
 
-            $firstLinkUrl = $firstLink ? trim((string) $firstLink->content) : null;
+        $fieldTypes = [];
+        foreach ([
+            'web_url' => 'url',
+            'business_email' => 'email',
+            'business_phone' => 'tel',
+        ] as $token => $type) {
+            if (preg_match('/\{\s*' . preg_quote($token, '/') . '\s*\}/', $message)) {
+                $fieldTypes[$type] = $token;
+            }
+        }
+
+        if ($cardId && $fieldTypes) {
+            $fields = DB::table('business_fields')
+                ->where('card_id', $cardId)
+                ->whereIn('type', array_keys($fieldTypes))
+                ->orderBy('id')
+                ->get(['type', 'content']);
+
+            foreach ($fields as $field) {
+                $token = $fieldTypes[$field->type] ?? null;
+                $content = trim((string) $field->content);
+
+                if ($token && $content !== '' && $values[$token] === '') {
+                    $values[$token] = $content;
+                }
+            }
         }
 
         return preg_replace_callback(
-            '/\{\s*(business_title|web_url)\s*\}/',
-            static function (array $matches) use ($title, $firstLinkUrl): string {
-                return $matches[1] === 'business_title' ? ($title ?? '') : ($firstLinkUrl ?? '');
+            '/\{\s*(business_title|web_url|business_email|business_phone)\s*\}/',
+            static function (array $matches) use ($values): string {
+                return $values[$matches[1]];
             },
             $message
         );
@@ -32,24 +60,15 @@ class ShareMessage
 
     public static function replaceAccountContactDetails(string $message, string $userId): string
     {
-        if (! str_contains($message, '{ business_name }')
-            && ! str_contains($message, '{ business_email }')
-            && ! str_contains($message, '{ business_phone }')) {
+        if (! preg_match('/\{\s*business_name\s*\}/', $message)) {
             return $message;
         }
 
         $account = DB::table('users')
             ->where('user_id', $userId)
-            ->first(['name', 'email', 'country_code', 'mobile_number']);
+            ->first(['name']);
 
-        $message = str_replace('{ business_name }', $account->name ?? '', $message);
-
-        return self::replaceContactDetails(
-            $message,
-            $account->email ?? null,
-            $account->country_code ?? null,
-            $account->mobile_number ?? null
-        );
+        return preg_replace('/\{\s*business_name\s*\}/', $account->name ?? '', $message);
     }
 
     public static function replaceContactDetails(

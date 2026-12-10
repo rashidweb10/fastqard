@@ -121,7 +121,7 @@ export default function GeneralSettings({
     const placeholders = [
         { code: "{ business_name }", label: t("Business name") },
         { code: "{ business_url }", label: t("Business card link") },
-        { code: "{ business_title }", label: t("Company name (card title)") },
+        { code: "{ business_title }", label: t("Company name") },
         { code: "{ web_url }", label: t("Website URL") },
         { code: "{ appName }", label: t("Website name") },
         { code: "{ business_email }", label: t("Email") },
